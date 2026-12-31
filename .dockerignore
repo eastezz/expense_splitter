@@ -1,0 +1,13 @@
+# Files Docker does not need for the image of the whole app (the Dockerfile in this folder).
+# The passwords in .env must never get into an image.
+.env
+.git/
+.github/
+assets/
+**/node_modules/
+**/dist/
+**/target/
+**/.idea/
+**/.vscode/
+**/*.log
+**/*.md
