@@ -71,3 +71,39 @@ jobs:
 
       - name: Build all Docker images
         run: docker compose build
+
+  online-image:
+    name: Image for the hosting service
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Build the image of the whole app
+        run: docker build -t expense-splitter .
+
+      - name: Start PostgreSQL
+        run: docker compose up -d --wait db
+
+      # Like on the hosting service: 512 MB of memory and the port in the variable PORT.
+      # The password is only the development default from compose.yaml.
+      - name: Start the app
+        run: >
+          docker run -d --name app --network host --memory 512m
+          -e PORT=10000
+          -e DB_URL=jdbc:postgresql://localhost:5432/fairshare
+          -e DB_USER=fairshare
+          -e DB_PASSWORD=fairshare
+          expense-splitter
+
+      - name: Check that the API and the React pages answer
+        run: |
+          curl -sSf --retry 30 --retry-delay 2 --retry-all-errors http://localhost:10000/api/health
+          curl -sSf http://localhost:10000/login | grep 'id="root"'
+          curl -sSf http://localhost:10000/groups/1 | grep 'id="root"'
+
+      - name: Show the log and the memory of the app
+        if: always()
+        run: |
+          docker logs app
+          docker stats --no-stream app
