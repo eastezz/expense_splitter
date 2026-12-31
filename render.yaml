@@ -1,0 +1,25 @@
+# Tells the hosting service Render how to run the app: https://render.com/docs/blueprint-spec
+# Render reads this file from GitHub, builds the Dockerfile and gives the app an HTTPS address.
+services:
+  - type: web
+    # The address becomes https://expense-splitter-eastezz.onrender.com
+    name: expense-splitter-eastezz
+    runtime: docker
+    # Without "plan: free", Render would choose a paid plan
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/health
+    # Put a new version online only after all GitHub Actions checks have passed
+    autoDeployTrigger: checksPass
+    # "sync: false" = the value is a secret: it is typed into Render's website and never saved here
+    envVars:
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
